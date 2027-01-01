@@ -1,0 +1,26 @@
+# Push a tag such as v0.1.0 to build the program and draft a release.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --locked
+      - run: cargo build --locked --release
+      - name: Package and draft release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          $zip = "stremio-mini-$env:TAG-windows-x64.zip"
+          Compress-Archive target/release/stremio-mini.exe, LICENSE, THIRD-PARTY-NOTICES.txt, README.md $zip
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  $zip" | Out-File "$zip.sha256" -Encoding ascii
+          gh release create $env:TAG $zip "$zip.sha256" --draft --verify-tag --generate-notes --title $env:TAG
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }

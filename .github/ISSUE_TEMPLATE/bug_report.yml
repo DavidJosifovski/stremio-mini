@@ -1,0 +1,28 @@
+name: Bug report
+description: Something isn't working
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Include what you did and what you expected. Please avoid copyrighted video frames in screenshots.
+    validations:
+      required: true
+  - type: input
+    id: stremio
+    attributes:
+      label: Stremio version
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+    validations:
+      required: true
+  - type: input
+    id: monitors
+    attributes:
+      label: Monitors and display scaling
+      placeholder: Two monitors, 100% and 150%
